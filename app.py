@@ -1,11 +1,11 @@
-
+from flask import session
+from werkzeug.security import check_password_hash
+from functools import wraps
 import sqlite3
-
 from flask import (
     Flask, g, render_template, request,
     redirect, url_for, flash, abort
 )
-
 from config import Config
 from werkzeug.security import generate_password_hash
 
@@ -94,7 +94,6 @@ def register(role):
 
                 # Hash the password
                 password_hash = generate_password_hash(password)
-
                 # Student accounts are Active.
                 # Examiner accounts require Admin approval.
                 status = "Pending" if role == "examiner" else "Active"
@@ -166,6 +165,110 @@ def register(role):
         display_role=display_role
     )
 
+
+# Role-based access decorator
+def role_required(required_role):
+
+    def decorator(view_function):
+
+        @wraps(view_function)
+        def wrapped_view(*args, **kwargs):
+
+            if "user_id" not in session:
+                flash("Please log in first.", "warning")
+                return redirect(url_for("login"))
+
+            if session.get("role") != required_role:
+                abort(403)
+
+            return view_function(*args, **kwargs)
+
+        return wrapped_view
+
+    return decorator
+
+
+# Login route
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        db = get_db()
+
+        user = db.execute(
+            """
+            SELECT id, full_name, email, password_hash, role, status
+            FROM users
+            WHERE email = ?
+            """,
+            (email,)
+        ).fetchone()
+
+        if user is None or not check_password_hash(
+            user["password_hash"], password
+        ):
+            flash("Invalid email or password.", "danger")
+
+        elif user["status"] != "Active":
+            flash("Your account is not approved or is inactive.", "danger")
+
+        else:
+
+            session.clear()
+
+            session["user_id"] = user["id"]
+            session["name"] = user["full_name"]
+            session["role"] = user["role"]
+
+            if user["role"] == "Admin":
+                return redirect(url_for("admin_dashboard"))
+
+            elif user["role"] == "Examiner":
+                return redirect(url_for("examiner_dashboard"))
+
+            elif user["role"] == "Student":
+                return redirect(url_for("student_dashboard"))
+
+    return render_template("login.html")
+
+
+# Admin dashboard
+@app.route("/admin/dashboard")
+@role_required("Admin")
+def admin_dashboard():
+
+    return render_template("admin_dashboard.html")
+
+
+# Examiner dashboard
+@app.route("/examiner/dashboard")
+@role_required("Examiner")
+def examiner_dashboard():
+
+    return render_template("examiner_dashboard.html")
+
+
+# Student dashboard
+@app.route("/student/dashboard")
+@role_required("Student")
+def student_dashboard():
+
+    return render_template("student_dashboard.html")
+
+
+# Logout
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    flash("You have been logged out.", "success")
+
+    return redirect(url_for("login"))
 
 # 7. Run application
 if __name__ == "__main__":
