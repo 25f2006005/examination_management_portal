@@ -270,6 +270,115 @@ def logout():
 
     return redirect(url_for("login"))
 
+@app.route("/admin/courses")
+@role_required("Admin")
+def manage_courses():
+    db = get_db()
+
+    courses = db.execute(
+        "SELECT * FROM courses ORDER BY id DESC"
+    ).fetchall()
+
+    return render_template("courses.html", courses=courses)
+
+
+@app.route("/admin/courses/add", methods=["POST"])
+@role_required("Admin")
+def add_course():
+    course_code = request.form.get("course_code", "").strip().upper()
+    course_name = request.form.get("course_name", "").strip()
+    description = request.form.get("description", "").strip()
+
+    if not course_code or not course_name:
+        flash("Course code and course name are required.", "danger")
+        return redirect(url_for("manage_courses"))
+
+    db = get_db()
+
+    try:
+        db.execute(
+            """
+            INSERT INTO courses (course_code, course_name, description)
+            VALUES (?, ?, ?)
+            """,
+            (course_code, course_name, description)
+        )
+
+        db.commit()
+        flash("Course added successfully.", "success")
+
+    except sqlite3.IntegrityError:
+        db.rollback()
+        flash("This course code already exists.", "danger")
+
+    return redirect(url_for("manage_courses"))
+
+@app.route("/admin/courses/<int:course_id>/edit", methods=["GET", "POST"])
+@role_required("Admin")
+def edit_course(course_id):
+    db = get_db()
+
+    course = db.execute(
+        "SELECT * FROM courses WHERE id = ?",
+        (course_id,)
+    ).fetchone()
+
+    if course is None:
+        abort(404)
+
+    if request.method == "POST":
+        course_code = request.form.get("course_code", "").strip().upper()
+        course_name = request.form.get("course_name", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if not course_code or not course_name:
+            flash("Course code and name are required.", "danger")
+            return redirect(url_for("edit_course", course_id=course_id))
+
+        try:
+            db.execute(
+                """
+                UPDATE courses
+                SET course_code = ?, course_name = ?, description = ?
+                WHERE id = ?
+                """,
+                (course_code, course_name, description, course_id)
+            )
+            db.commit()
+            flash("Course updated successfully.", "success")
+            return redirect(url_for("manage_courses"))
+
+        except sqlite3.IntegrityError:
+            db.rollback()
+            flash("That course code is already in use.", "danger")
+
+    return render_template("edit_course.html", course=course)
+
+
+@app.route("/admin/courses/<int:course_id>/toggle-status", methods=["POST"])
+@role_required("Admin")
+def toggle_course_status(course_id):
+    db = get_db()
+
+    course = db.execute(
+        "SELECT status FROM courses WHERE id = ?",
+        (course_id,)
+    ).fetchone()
+
+    if course is None:
+        abort(404)
+
+    new_status = "Inactive" if course["status"] == "Active" else "Active"
+
+    db.execute(
+        "UPDATE courses SET status = ? WHERE id = ?",
+        (new_status, course_id)
+    )
+    db.commit()
+
+    flash("Course status updated successfully.", "success")
+    return redirect(url_for("manage_courses"))
+
 # 7. Run application
 if __name__ == "__main__":
     app.run(debug=True)
