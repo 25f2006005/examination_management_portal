@@ -1,4 +1,5 @@
 from flask import session
+from datetime import datetime
 from werkzeug.security import check_password_hash
 from functools import wraps
 import sqlite3
@@ -313,6 +314,7 @@ def add_course():
 
     return redirect(url_for("manage_courses"))
 
+
 @app.route("/admin/courses/<int:course_id>/edit", methods=["GET", "POST"])
 @role_required("Admin")
 def edit_course(course_id):
@@ -474,7 +476,6 @@ def add_examination():
     return redirect(url_for("manage_examinations"))
 
 
-
 @app.route("/admin/examinations/<int:exam_id>/edit", methods=["GET", "POST"])
 @role_required("Admin")
 def edit_examination(exam_id):
@@ -559,6 +560,234 @@ def edit_examination(exam_id):
         courses=courses
     )
 
+
+
+@app.route("/admin/examinations/<int:exam_id>/timeline",methods=["GET", "POST"])
+@role_required("Admin")
+def manage_examination_timeline(exam_id):
+
+    db = get_db()
+
+    examination = db.execute(
+        "SELECT * FROM examinations WHERE id = ?",
+        (exam_id,)
+    ).fetchone()
+
+    if examination is None:
+        abort(404)
+
+    if request.method == "POST":
+
+        slot_creation_start = request.form.get(
+            "slot_creation_start", ""
+        ).strip()
+
+        slot_creation_end = request.form.get(
+            "slot_creation_end", ""
+        ).strip()
+
+        slot_booking_start = request.form.get(
+            "slot_booking_start", ""
+        ).strip()
+
+        slot_booking_end = request.form.get(
+            "slot_booking_end", ""
+        ).strip()
+
+        try:
+            if not all([
+                slot_creation_start,
+                slot_creation_end,
+                slot_booking_start,
+                slot_booking_end
+            ]):
+                raise ValueError
+
+            creation_start = datetime.fromisoformat(
+                slot_creation_start
+            )
+
+            creation_end = datetime.fromisoformat(
+                slot_creation_end
+            )
+
+            booking_start = datetime.fromisoformat(
+                slot_booking_start
+            )
+
+            booking_end = datetime.fromisoformat(
+                slot_booking_end
+            )
+
+            if not (
+                creation_start <= creation_end
+                <= booking_start <= booking_end
+            ):
+                flash(
+                    "Invalid timeline. Slot creation must finish "
+                    "before student booking begins.",
+                    "danger"
+                )
+                return redirect(
+                    url_for(
+                        "manage_examination_timeline",
+                        exam_id=exam_id
+                    )
+                )
+
+        except ValueError:
+            flash(
+                "Please enter valid dates and times.",
+                "danger"
+            )
+            return redirect(
+                url_for(
+                    "manage_examination_timeline",
+                    exam_id=exam_id
+                )
+            )
+
+        db.execute(
+            """
+            UPDATE examinations
+            SET slot_creation_start = ?,
+                slot_creation_end = ?,
+                slot_booking_start = ?,
+                slot_booking_end = ?
+            WHERE id = ?
+            """,
+            (
+                slot_creation_start,
+                slot_creation_end,
+                slot_booking_start,
+                slot_booking_end,
+                exam_id
+            )
+        )
+
+        db.commit()
+
+        flash(
+            "Examination timeline saved successfully.",
+            "success"
+        )
+
+        return redirect(url_for("manage_examinations"))
+
+    return render_template(
+        "examination_timeline.html",
+        examination=examination
+    )
+
+
+@app.route("/admin/examinations/<int:exam_id>/rubrics")
+@role_required("Admin")
+def manage_rubrics(exam_id):
+
+    db = get_db()
+
+    examination = db.execute(
+        "SELECT * FROM examinations WHERE id = ?",
+        (exam_id,)
+    ).fetchone()
+
+    if examination is None:
+        abort(404)
+
+    rubrics = db.execute(
+        "SELECT * FROM rubrics WHERE examination_id = ? ORDER BY id",
+        (exam_id,)
+    ).fetchall()
+
+    return render_template(
+        "rubrics.html",
+        examination=examination,
+        rubrics=rubrics
+    )
+
+
+@app.route(
+    "/admin/examinations/<int:exam_id>/rubrics/add",
+    methods=["POST"]
+)
+@role_required("Admin")
+def add_rubric(exam_id):
+
+    db = get_db()
+
+    examination = db.execute(
+        "SELECT id, maximum_marks FROM examinations WHERE id = ?",
+        (exam_id,)
+    ).fetchone()
+
+    if examination is None:
+        abort(404)
+
+    criterion_name = request.form.get(
+        "criterion_name", ""
+    ).strip()
+
+    description = request.form.get(
+        "description", ""
+    ).strip()
+
+    maximum_marks = request.form.get("maximum_marks", "")
+    weightage = request.form.get("weightage", "").strip()
+
+    try:
+        maximum_marks = float(maximum_marks)
+
+        if maximum_marks <= 0 or not criterion_name:
+            raise ValueError
+
+        if weightage:
+            weightage = float(weightage)
+
+            if weightage < 0 or weightage > 100:
+                raise ValueError
+        else:
+            weightage = None
+
+    except ValueError:
+        flash("Please enter valid rubric details.", "danger")
+        return redirect(url_for("manage_rubrics", exam_id=exam_id))
+
+    existing_total = db.execute(
+        """
+        SELECT COALESCE(SUM(maximum_marks), 0) AS total
+        FROM rubrics
+        WHERE examination_id = ?
+        """,
+        (exam_id,)
+    ).fetchone()["total"]
+
+    if existing_total + maximum_marks > examination["maximum_marks"]:
+        flash(
+            "Total rubric marks cannot exceed the examination maximum marks.",
+            "danger"
+        )
+        return redirect(url_for("manage_rubrics", exam_id=exam_id))
+
+    db.execute(
+        """
+        INSERT INTO rubrics
+        (examination_id, criterion_name, maximum_marks, weightage, description)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            exam_id,
+            criterion_name,
+            maximum_marks,
+            weightage,
+            description
+        )
+    )
+
+    db.commit()
+
+    flash("Evaluation criterion added successfully.", "success")
+
+    return redirect(url_for("manage_rubrics", exam_id=exam_id))
 
 # 7. Run application
 if __name__ == "__main__":

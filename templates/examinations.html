@@ -110,7 +110,7 @@
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
                     <thead class="table-dark">
-                        <tr>
+                        <tr align = "center">
                             <th>ID</th>
                             <th>Examination</th>
                             <th>Course</th>
@@ -119,6 +119,7 @@
                             <th>Maximum Marks</th>
                             <th>Status</th>
                             <th>Actions</th>
+                            
                         </tr>
                     </thead>
 
@@ -136,6 +137,15 @@
                                 <a href="{{ url_for('edit_examination', exam_id=exam.id) }}"
                                 class="btn btn-sm btn-primary">
                                     Edit
+                                </a>
+
+                                <a href="{{ url_for('manage_examination_timeline', exam_id=exam.id) }}"
+                                class="btn btn-sm btn-warning">
+                                    Set Timeline
+                                </a>
+                                <a href="{{ url_for('manage_rubrics', exam_id=exam.id) }}"
+                                    class="btn btn-sm btn-success">
+                                    Manage Rubrics
                                 </a>
                             </td>
                         </tr>
