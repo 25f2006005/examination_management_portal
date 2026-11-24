@@ -879,6 +879,73 @@ def toggle_examiner_status(examiner_id):
     return redirect(url_for("manage_examiners"))
 
 
+@app.route("/admin/slots")
+@role_required("Admin")
+def manage_slots():
+    db = get_db()
+
+    slots = db.execute("""
+        SELECT
+            slots.id,
+            examinations.examination_name,
+            users.full_name AS examiner_name,
+            slots.examination_date,
+            slots.start_time,
+            slots.end_time,
+            slots.maximum_capacity,
+            slots.available_seats,
+            slots.status
+        FROM slots
+        JOIN examinations
+            ON slots.examination_id = examinations.id
+        JOIN users
+            ON slots.examiner_id = users.id
+        ORDER BY
+            slots.examination_date DESC,
+            slots.start_time ASC
+    """).fetchall()
+
+    return render_template(
+        "admin_slots.html",
+        slots=slots
+    )
+
+
+@app.route("/admin/bookings")
+@role_required("Admin")
+def manage_bookings():
+    db = get_db()
+
+    bookings = db.execute("""
+        SELECT
+            bookings.id,
+            students.full_name AS student_name,
+            students.email AS student_email,
+            examinations.examination_name,
+            examiners.full_name AS examiner_name,
+            slots.examination_date,
+            slots.start_time,
+            slots.end_time,
+            bookings.booking_date,
+            bookings.status
+        FROM bookings
+        JOIN users AS students
+            ON bookings.student_id = students.id
+        JOIN slots
+            ON bookings.slot_id = slots.id
+        JOIN examinations
+            ON slots.examination_id = examinations.id
+        JOIN users AS examiners
+            ON slots.examiner_id = examiners.id
+        ORDER BY bookings.id DESC
+    """).fetchall()
+
+    return render_template(
+        "admin_bookings.html",
+        bookings=bookings
+    )
+
+
 # 7. Run application
 if __name__ == "__main__":
     app.run(debug=True)
