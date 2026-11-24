@@ -379,6 +379,187 @@ def toggle_course_status(course_id):
     flash("Course status updated successfully.", "success")
     return redirect(url_for("manage_courses"))
 
+
+@app.route("/admin/examinations")
+@role_required("Admin")
+def manage_examinations():
+    db = get_db()
+
+    courses = db.execute(
+        "SELECT * FROM courses ORDER BY course_code"
+    ).fetchall()
+
+    examinations = db.execute(
+        """
+        SELECT examinations.*, courses.course_code, courses.course_name
+        FROM examinations
+        JOIN courses ON examinations.course_id = courses.id
+        ORDER BY examinations.id DESC
+        """
+    ).fetchall()
+
+    return render_template(
+        "examinations.html",
+        courses=courses,
+        examinations=examinations
+    )
+
+
+@app.route("/admin/examinations/add", methods=["POST"])
+@role_required("Admin")
+def add_examination():
+    db = get_db()
+
+    examination_name = request.form.get(
+        "examination_name", ""
+    ).strip()
+
+    course_id = request.form.get("course_id", "")
+    examination_type = request.form.get("examination_type", "")
+    duration = request.form.get("duration", "")
+    maximum_marks = request.form.get("maximum_marks", "")
+
+    if not all([
+        examination_name, course_id, examination_type,
+        duration, maximum_marks
+    ]):
+        flash("Please fill in all required fields.", "danger")
+        return redirect(url_for("manage_examinations"))
+
+    try:
+        course_id = int(course_id)
+        duration = int(duration)
+        maximum_marks = int(maximum_marks)
+
+        if duration <= 0 or maximum_marks <= 0:
+            raise ValueError
+
+    except ValueError:
+        flash("Please enter valid positive numeric values.", "danger")
+        return redirect(url_for("manage_examinations"))
+
+    course = db.execute(
+        "SELECT id FROM courses WHERE id = ? AND status = 'Active'",
+        (course_id,)
+    ).fetchone()
+
+    if course is None:
+        flash("Please select an active course.", "danger")
+        return redirect(url_for("manage_examinations"))
+
+    try:
+        db.execute(
+            """
+            INSERT INTO examinations
+            (course_id, examination_name, examination_type, duration,
+             maximum_marks, status)
+            VALUES (?, ?, ?, ?, ?, 'Draft')
+            """,
+            (
+                course_id,
+                examination_name,
+                examination_type,
+                duration,
+                maximum_marks
+            )
+        )
+
+        db.commit()
+        flash("Examination created successfully.", "success")
+
+    except sqlite3.IntegrityError:
+        db.rollback()
+        flash("Could not create the examination.", "danger")
+
+    return redirect(url_for("manage_examinations"))
+
+
+
+@app.route("/admin/examinations/<int:exam_id>/edit", methods=["GET", "POST"])
+@role_required("Admin")
+def edit_examination(exam_id):
+    db = get_db()
+
+    examination = db.execute(
+        "SELECT * FROM examinations WHERE id = ?",
+        (exam_id,)
+    ).fetchone()
+
+    if examination is None:
+        abort(404)
+
+    courses = db.execute(
+        "SELECT * FROM courses ORDER BY course_code"
+    ).fetchall()
+
+    if request.method == "POST":
+        examination_name = request.form.get("examination_name", "").strip()
+        course_id = request.form.get("course_id", "")
+        examination_type = request.form.get("examination_type", "").strip()
+        duration = request.form.get("duration", "")
+        maximum_marks = request.form.get("maximum_marks", "")
+
+        allowed_types = ["Viva", "Practical", "Project Demo", "Assessment"]
+
+        try:
+            course_id = int(course_id)
+            duration = int(duration)
+            maximum_marks = float(maximum_marks)  
+
+            if (
+                not examination_name
+                or examination_type not in allowed_types
+                or duration <= 0
+                or maximum_marks <= 0
+            ):
+                raise ValueError
+
+        except ValueError:
+            flash("Please enter valid examination details.", "danger")
+            return redirect(url_for("edit_examination", exam_id=exam_id))
+
+        course = db.execute(
+            "SELECT id FROM courses WHERE id = ? AND status = 'Active'",
+            (course_id,)
+        ).fetchone()
+
+        if course is None:
+            flash("Please select an active course.", "danger")
+            return redirect(url_for("edit_examination", exam_id=exam_id))
+
+        try:
+            db.execute(
+                """
+                UPDATE examinations
+                SET course_id = ?, examination_name = ?, examination_type = ?,
+                    duration = ?, maximum_marks = ?
+                WHERE id = ?
+                """,
+                (
+                    course_id,
+                    examination_name,
+                    examination_type,
+                    duration,
+                    maximum_marks,
+                    exam_id
+                )
+            )
+
+            db.commit()
+            flash("Examination updated successfully.", "success")
+            return redirect(url_for("manage_examinations"))
+
+        except sqlite3.IntegrityError:
+            db.rollback()
+            flash("Could not update the examination.", "danger")
+
+    return render_template(
+        "edit_examinations.html",
+        examination=examination,
+        courses=courses
+    )
+
+
 # 7. Run application
 if __name__ == "__main__":
     app.run(debug=True)
