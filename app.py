@@ -706,10 +706,7 @@ def manage_rubrics(exam_id):
     )
 
 
-@app.route(
-    "/admin/examinations/<int:exam_id>/rubrics/add",
-    methods=["POST"]
-)
+@app.route("/admin/examinations/<int:exam_id>/rubrics/add",methods=["POST"])
 @role_required("Admin")
 def add_rubric(exam_id):
 
@@ -788,6 +785,99 @@ def add_rubric(exam_id):
     flash("Evaluation criterion added successfully.", "success")
 
     return redirect(url_for("manage_rubrics", exam_id=exam_id))
+
+
+@app.route("/admin/examiners")
+@role_required("Admin")
+def manage_examiners():
+    db = get_db()
+
+    examiners = db.execute("""
+        SELECT
+            users.id,
+            users.full_name,
+            users.email,
+            users.status,
+            examiner_profiles.contact_details,
+            examiner_profiles.department
+        FROM users
+        LEFT JOIN examiner_profiles
+            ON users.id = examiner_profiles.user_id
+        WHERE users.role = 'Examiner'
+        ORDER BY users.id DESC
+    """).fetchall()
+
+    return render_template(
+        "examiners.html",
+        examiners=examiners
+    )
+
+
+@app.route("/admin/examiners/<int:examiner_id>/approve", methods=["POST"])
+@role_required("Admin")
+def approve_examiner(examiner_id):
+    db = get_db()
+
+    examiner = db.execute("""
+        SELECT id, status
+        FROM users
+        WHERE id = ? AND role = 'Examiner'
+    """, (examiner_id,)).fetchone()
+
+    if examiner is None:
+        abort(404)
+
+    if examiner["status"] != "Pending":
+        flash("Only pending examiners can be approved.", "warning")
+        return redirect(url_for("manage_examiners"))
+
+    db.execute("""
+        UPDATE users
+        SET status = 'Active'
+        WHERE id = ? AND role = 'Examiner'
+    """, (examiner_id,))
+
+    db.commit()
+
+    flash("Examiner approved successfully.", "success")
+    return redirect(url_for("manage_examiners"))
+
+
+@app.route("/admin/examiners/<int:examiner_id>/toggle-status", methods=["POST"])
+@role_required("Admin")
+def toggle_examiner_status(examiner_id):
+    db = get_db()
+
+    examiner = db.execute("""
+        SELECT id, status
+        FROM users
+        WHERE id = ? AND role = 'Examiner'
+    """, (examiner_id,)).fetchone()
+
+    if examiner is None:
+        abort(404)
+
+    if examiner["status"] == "Pending":
+        flash("Approve the examiner before changing their status.", "warning")
+        return redirect(url_for("manage_examiners"))
+
+    new_status = (
+        "Inactive"
+        if examiner["status"] == "Active"
+        else "Active"
+    )
+
+    db.execute("""
+        UPDATE users
+        SET status = ?
+        WHERE id = ? AND role = 'Examiner'
+    """, (new_status, examiner_id))
+
+    db.commit()
+
+    flash(f"Examiner status changed to {new_status}.", "success")
+    return redirect(url_for("manage_examiners"))
+
 
 # 7. Run application
 if __name__ == "__main__":
