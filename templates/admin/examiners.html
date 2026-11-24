@@ -11,11 +11,14 @@
 
 <div class="container mt-5">
     <h2 class="mb-4">Examiner Management</h2>
-
-    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary mb-3">
-        Back to Dashboard
-    </a>
-
+    <div  class="d-flex justify-content-between mb-3">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary mb-3">
+            Back to Dashboard
+        </a>
+        <a href="{{ url_for('manage_examiner_assignments') }}" class="btn btn-primary mb-3">
+            Assign Examiners
+        </a>
+    </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show">
@@ -24,7 +27,33 @@
             </div>
         {% endfor %}
     {% endwith %}
+    <div class="mb-3">
+        <form method="GET" action="{{ url_for('manage_examiners') }}">
 
+            <input
+                type="text"
+                name="search"
+                placeholder="Search name, email or department"
+                value="{{ search }}"
+            >
+
+            <select name="status">
+                <option value="">All Statuses</option>
+
+                {% for status in ['Pending', 'Active', 'Inactive'] %}
+                    <option value="{{ status }}"
+                        {% if selected_status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Search</button>
+
+            <a href="{{ url_for('manage_examiners') }}">Clear</a>
+
+        </form>
+    </div>
     {% if examiners %}
     <div class="table-responsive">
         <table class="table table-bordered table-striped align-middle">

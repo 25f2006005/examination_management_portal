@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS slots (
     CHECK (available_seats <= maximum_capacity)
 );
 
+
 -- 8. Bookings
 CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -105,11 +106,16 @@ CREATE TABLE IF NOT EXISTS bookings (
     slot_id INTEGER NOT NULL,
     booking_date TEXT DEFAULT CURRENT_TIMESTAMP,
     status TEXT NOT NULL DEFAULT 'Booked' CHECK (
-        status IN ('Booked', 'Cancelled', 'Completed')
+        status IN (
+            'Booked', 'Cancelled', 'Completed', 'Rescheduled'
+        )
     ),
+    rescheduled_from_booking_id INTEGER,
     FOREIGN KEY (student_id) REFERENCES users(id),
-    FOREIGN KEY (slot_id) REFERENCES slots(id)
+    FOREIGN KEY (slot_id) REFERENCES slots(id),
+    FOREIGN KEY (rescheduled_from_booking_id) REFERENCES bookings(id)
 );
+
 
 -- 9. Evaluations
 CREATE TABLE IF NOT EXISTS evaluations (

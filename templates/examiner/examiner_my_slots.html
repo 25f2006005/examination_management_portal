@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Examination Slots</title>
+    <title>My Examination Slots</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 </head>
@@ -13,43 +13,59 @@
 
 <div class="container mt-5">
 
-    <h2 class="mb-4">All Examination Slots</h2>
+    <h2 class="mb-4">My Examination Slots</h2>
 
-    <a href="{{ url_for('admin_dashboard') }}"
+    <a href="{{ url_for('examiner_dashboard') }}"
        class="btn btn-secondary mb-3">
         Back to Dashboard
     </a>
 
     {% if slots %}
+
     <div class="table-responsive">
         <table class="table table-bordered table-striped align-middle">
 
             <thead class="table-dark">
-                <tr>
+                <tr align="center">
                     <th>Slot ID</th>
                     <th>Examination</th>
-                    <th>Examiner</th>
                     <th>Date</th>
                     <th>Start Time</th>
                     <th>End Time</th>
-                    <th>Capacity</th>
+                    <th>Maximum Capacity</th>
                     <th>Available Seats</th>
                     <th>Status</th>
+                    <th colspan="2">Actions</th>    
                 </tr>
             </thead>
 
             <tbody>
                 {% for slot in slots %}
-                <tr>
+                <tr align="center">
                     <td>{{ slot["id"] }}</td>
                     <td>{{ slot["examination_name"] }}</td>
-                    <td>{{ slot["examiner_name"] }}</td>
                     <td>{{ slot["examination_date"] }}</td>
                     <td>{{ slot["start_time"] }}</td>
                     <td>{{ slot["end_time"] }}</td>
                     <td>{{ slot["maximum_capacity"] }}</td>
                     <td>{{ slot["available_seats"] }}</td>
                     <td>{{ slot["status"] }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_examiner_slot', slot_id=slot['id']) }}"
+                        class="btn btn-primary btn-sm">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                            action="{{ url_for('delete_examiner_slot', slot_id=slot['id']) }}"
+                            style="display:inline;"
+                            onsubmit="return confirm('Are you sure you want to delete this slot?');">
+
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -58,9 +74,11 @@
     </div>
 
     {% else %}
-        <div class="alert alert-info">
-            No examination slots have been created yet.
-        </div>
+
+    <div class="alert alert-info">
+        You have not created any examination slots yet.
+    </div>
+
     {% endif %}
 
 </div>

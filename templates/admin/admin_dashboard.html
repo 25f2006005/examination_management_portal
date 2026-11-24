@@ -29,6 +29,48 @@
 
         <div class="row g-4 mt-3">
 
+            <h2>System Overview</h2>
+
+            <div>
+                <h3>Total Students</h3>
+                <p>{{ statistics.students }}</p>
+            </div>
+
+            <div>
+                <h3>Total Examiners</h3>
+                <p>{{ statistics.examiners }}</p>
+            </div>
+
+            <div>
+                <h3>Pending Examiner Approvals</h3>
+                <p>{{ statistics.pending_examiners }}</p>
+            </div>
+
+            <div>
+                <h3>Total Courses</h3>
+                <p>{{ statistics.courses }}</p>
+            </div>
+
+            <div>
+                <h3>Total Examinations</h3>
+                <p>{{ statistics.examinations }}</p>
+            </div>
+
+            <div>
+                <h3>Total Slots</h3>
+                <p>{{ statistics.slots }}</p>
+            </div>
+
+            <div>
+                <h3>Total Bookings</h3>
+                <p>{{ statistics.bookings }}</p>
+            </div>
+
+            <div>
+                <h3>Published Evaluations</h3>
+                <p>{{ statistics.evaluations }}</p>
+            </div>
+
             <div class="col-md-4">
                 <div class="card shadow-sm h-100">
                     <div class="card-body">
@@ -46,8 +88,7 @@
                     <div class="card-body">
                         <h5>Examination Management</h5>
                         <p class="text-muted">Create and manage examinations.</p>
-                        <a href="{{ url_for('manage_examinations') }}" class="btn btn-primary">Manage Examinations
-</a>
+                        <a href="{{ url_for('manage_examinations') }}" class="btn btn-primary">Manage Examinations</a>
                     </div>
                 </div>
             </div>
@@ -92,6 +133,18 @@
                         <p class="text-muted">View examination bookings and records.</p>
                         <a href="{{ url_for('manage_bookings') }}" class="btn btn-primary">
                             View All Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Student Management</h5>
+                        <p class="text-muted">View and manage student records.</p>
+                        <a href="{{ url_for('manage_students') }}" class="btn btn-primary">
+                            Manage Students
                         </a>
                     </div>
                 </div>

@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reassign Examiner - EMP</title>
+</head>
+<body>
+
+    <h1>Reassign Slot Examiner</h1>
+
+    <h3>Slot Details</h3>
+
+    <p><strong>Examination:</strong> {{ slot.examination_name }}</p>
+    <p><strong>Date:</strong> {{ slot.examination_date }}</p>
+    <p><strong>Time:</strong>
+        {{ slot.start_time }} - {{ slot.end_time }}
+    </p>
+    <p><strong>Current Examiner:</strong> {{ slot.current_examiner }}</p>
+
+    <hr>
+
+    <h3>Select Replacement Examiner</h3>
+
+    {% if examiners %}
+        <form method="POST">
+
+            <label for="examiner_id">Examiner</label>
+
+            <select name="examiner_id" id="examiner_id" required>
+                <option value="">Select an examiner</option>
+
+                {% for examiner in examiners %}
+                    <option value="{{ examiner.id }}">
+                        {{ examiner.full_name }} ({{ examiner.email }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <br><br>
+
+            <button type="submit">Reassign Examiner</button>
+
+        </form>
+    {% else %}
+        <p>No other active examiners are assigned to this examination.</p>
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('manage_slots') }}">Back to Slots</a>
+
+</body>
+</html>

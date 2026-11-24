@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examiner Dashboard - EMP</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark px-4">
+        <span class="navbar-brand">EMP | Examiner Panel</span>
+
+        <div class="text-white">
+            Welcome, {{ session.get('name') }}
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm ms-3">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+
+        <h2 class="mb-2">Examiner Dashboard</h2>
+        <p class="text-muted">Examination Management Portal</p>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Assigned Examinations</h5>
+                        <p class="text-muted">Review the examinations assigned to you.</p>
+                        <a href="{{ url_for('examiner_assigned_examinations') }}" class="btn btn-primary">
+                            My Assigned Examinations
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Create Examination Slots</h5>
+                        <p class="text-muted">Create slots for your assigned examinations.</p>
+                        <a href="{{ url_for('add_examiner_slot') }}" class="btn btn-primary">
+                            Create Examination Slot
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>My Examination Slots</h5>
+                        <p class="text-muted">View and manage the slots you created.</p>
+                        <a href="{{ url_for('examiner_my_slots') }}" class="btn btn-primary">
+                            My Examination Slots
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Booked Students</h5>
+                        <p class="text-muted">View students booked into your examination slots.</p>
+                        <a href="{{ url_for('examiner_booked_students') }}" class="btn btn-primary">
+                            View Booked Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

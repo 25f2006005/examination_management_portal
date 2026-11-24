@@ -64,6 +64,19 @@
                            min="1" value="{{ examination.maximum_marks }}" required>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label">Examination Status</label>
+                    <select name="status" class="form-select" required>
+                        {% for status in ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
+                            <option value="{{ status }}"
+                                {% if examination.status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
                 <button type="submit" class="btn btn-primary">Save Changes</button>
                 <a href="{{ url_for('manage_examinations') }}"
                    class="btn btn-secondary">Cancel</a>
