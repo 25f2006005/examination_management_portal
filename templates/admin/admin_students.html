@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Students - EMP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
+<main class="page-shell">
 
     <h1>Manage Students</h1>
 
@@ -39,7 +41,7 @@
     </form>
 
     {% if students %}
-        <table border="1" cellpadding="10">
+        <table>
             <thead>
                 <tr>
                     <th>ID</th>
@@ -66,5 +68,7 @@
         <p>No students found.</p>
     {% endif %}
 
+
+</main>
 </body>
 </html>

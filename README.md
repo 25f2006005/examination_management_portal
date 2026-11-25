@@ -12,7 +12,7 @@ The application will support examination management, examiner slot creation, stu
 
 ## Technology Stack
 - Backend: Python and Flask
-- Frontend: HTML, CSS, Bootstrap, and Jinja2
+- Frontend: HTML, CSS, and Jinja2
 - Database: SQLite
 
 ## User Roles

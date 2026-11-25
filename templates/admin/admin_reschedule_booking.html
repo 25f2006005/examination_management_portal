@@ -6,40 +6,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reschedule Booking - EMP</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 
-<body class="bg-light">
+<body class="tone-page">
 
-<div class="container mt-5">
+<div class="page-shell">
 
-    <h2 class="mb-4">Reschedule Student Booking</h2>
+    <h2 >Reschedule Student Booking</h2>
 
     <a href="{{ url_for('manage_bookings') }}"
-       class="btn btn-secondary mb-3">
+       class="action action-secondary">
         Back to Bookings
     </a>
 
-    <div class="card mb-4">
-        <div class="card-header bg-dark text-white">
+    <div class="panel">
+        <div class="panel-header tone-dark light-text">
             Current Booking Details
         </div>
-        <div class="card-body row g-3">
-            <div class="col-md-6">
-                <span class="text-muted d-block">Student</span>
+        <div class="panel-body layout-grid">
+            <div class="auth-column auth-width-6">
+                <span class="muted block-content">Student</span>
                 <strong>{{ booking.student_name }}</strong>
             </div>
-            <div class="col-md-6">
-                <span class="text-muted d-block">Examination</span>
+            <div class="auth-column auth-width-6">
+                <span class="muted block-content">Examination</span>
                 <strong>{{ booking.examination_name }}</strong>
             </div>
-            <div class="col-md-6">
-                <span class="text-muted d-block">Current Date</span>
+            <div class="auth-column auth-width-6">
+                <span class="muted block-content">Current Date</span>
                 <strong>{{ booking.examination_date }}</strong>
             </div>
-            <div class="col-md-6">
-                <span class="text-muted d-block">Current Time</span>
+            <div class="auth-column auth-width-6">
+                <span class="muted block-content">Current Time</span>
                 <strong>{{ booking.start_time }} - {{ booking.end_time }}</strong>
             </div>
         </div>
@@ -47,16 +47,16 @@
 
     {% if available_slots %}
 
-    <form method="POST" class="card">
-        <div class="card-header">
+    <form method="POST" class="panel">
+        <div class="panel-header">
             Select New Slot
         </div>
 
-        <div class="card-body">
-            <label for="target_slot_id" class="form-label">Available Slots</label>
+        <div class="panel-body">
+            <label for="target_slot_id" class="input-label">Available Slots</label>
 
             <select name="target_slot_id" id="target_slot_id"
-                    class="form-select" required>
+                    class="input-control" required>
                 <option value="">Select a slot</option>
                 {% for slot in available_slots %}
                 <option value="{{ slot.id }}">
@@ -68,8 +68,8 @@
             </select>
         </div>
 
-        <div class="card-footer text-end">
-            <button type="submit" class="btn btn-primary">
+        <div class="panel-footer text-right">
+            <button type="submit" class="action action-primary">
                 Confirm Rescheduling
             </button>
         </div>
@@ -77,7 +77,7 @@
 
     {% else %}
 
-    <div class="alert alert-info">
+    <div class="notice notice-info">
         No alternative available slots exist for this examination.
     </div>
 

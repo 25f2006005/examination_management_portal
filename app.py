@@ -46,10 +46,11 @@ def close_db(error=None):
 @app.route("/")
 def home():
 
-    return render_template("home.html")
+    return redirect(url_for("login"))
 
 
 # 6. Student and Examiner Registration
+@app.route("/register", defaults={"role": "student"}, methods=["GET", "POST"])
 @app.route("/register/<role>", methods=["GET", "POST"])
 def register(role):
 
@@ -293,16 +294,77 @@ def admin_dashboard():
 @app.route("/examiner/dashboard")
 @role_required("Examiner")
 def examiner_dashboard():
+    db = get_db()
+    examiner_id = session["user_id"]
 
-    return render_template("examiner/examiner_dashboard.html")
+    statistics = {
+        "examinations": db.execute("""
+            SELECT COUNT(*)
+            FROM examiner_assignments
+            WHERE examiner_id = ?
+        """, (examiner_id,)).fetchone()[0],
+        "slots": db.execute("""
+            SELECT COUNT(*)
+            FROM slots
+            WHERE examiner_id = ?
+        """, (examiner_id,)).fetchone()[0],
+        "bookings": db.execute("""
+            SELECT COUNT(*)
+            FROM bookings
+            JOIN slots ON bookings.slot_id = slots.id
+            WHERE slots.examiner_id = ?
+              AND bookings.status = 'Booked'
+        """, (examiner_id,)).fetchone()[0],
+        "evaluations": db.execute("""
+            SELECT COUNT(*)
+            FROM evaluations
+            JOIN bookings ON evaluations.booking_id = bookings.id
+            JOIN slots ON bookings.slot_id = slots.id
+            WHERE slots.examiner_id = ?
+              AND evaluations.status = 'Published'
+        """, (examiner_id,)).fetchone()[0]
+    }
+
+    return render_template(
+        "examiner/examiner_dashboard.html",
+        statistics=statistics
+    )
 
 
 # Student dashboard
 @app.route("/student/dashboard")
 @role_required("Student")
 def student_dashboard():
+    db = get_db()
+    student_id = session["user_id"]
 
-    return render_template("student/student_dashboard.html")
+    statistics = {
+        "examinations": db.execute("""
+            SELECT COUNT(*)
+            FROM examinations
+            JOIN courses ON examinations.course_id = courses.id
+            WHERE examinations.status != 'Draft'
+              AND courses.status = 'Active'
+        """).fetchone()[0],
+        "bookings": db.execute("""
+            SELECT COUNT(*)
+            FROM bookings
+            WHERE student_id = ?
+              AND status = 'Booked'
+        """, (student_id,)).fetchone()[0],
+        "results": db.execute("""
+            SELECT COUNT(*)
+            FROM evaluations
+            JOIN bookings ON evaluations.booking_id = bookings.id
+            WHERE bookings.student_id = ?
+              AND evaluations.status = 'Published'
+        """, (student_id,)).fetchone()[0]
+    }
+
+    return render_template(
+        "student/student_dashboard.html",
+        statistics=statistics
+    )
 
 
 # Logout
@@ -777,6 +839,36 @@ def manage_rubrics(exam_id):
     return render_template(
         "admin/rubrics.html",
         examination=examination,
+        rubrics=rubrics
+    )
+
+
+@app.route("/admin/rubrics")
+@role_required("Admin")
+def admin_manage_all_rubrics():
+    db = get_db()
+
+    rubrics = db.execute("""
+        SELECT
+            rubrics.id,
+            rubrics.criterion_name,
+            rubrics.maximum_marks,
+            rubrics.weightage,
+            rubrics.description,
+            examinations.id AS examination_id,
+            examinations.examination_name,
+            courses.course_code,
+            courses.course_name
+        FROM rubrics
+        JOIN examinations
+            ON rubrics.examination_id = examinations.id
+        JOIN courses
+            ON examinations.course_id = courses.id
+        ORDER BY examinations.examination_name, rubrics.id
+    """).fetchall()
+
+    return render_template(
+        "/admin/admin_manage_rubrics.html",
         rubrics=rubrics
     )
 

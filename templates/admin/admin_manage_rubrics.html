@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Rubrics - EMP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="tone-page">
+
+<nav class="site-header tone-dark">
+    <a href="{{ url_for('admin_dashboard') }}" class="site-brand">
+        EMP | Admin Panel
+    </a>
+    <a href="{{ url_for('logout') }}" class="action action-outline-light action-small">
+        Logout
+    </a>
+</nav>
+
+<main class="page-shell">
+    <div class="flex-line spread items-center">
+        <div>
+            <h2>Manage Examination Rubrics</h2>
+            <p class="muted">Review rubric criteria across examinations.</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="action action-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="panel">
+        <div class="panel-header tone-surface">
+            <h5 class="heading-small">All Rubrics</h5>
+        </div>
+
+        <div class="panel-body">
+            {% if rubrics %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead class="table-header">
+                        <tr>
+                            <th>ID</th>
+                            <th>Examination</th>
+                            <th>Course</th>
+                            <th>Criterion</th>
+                            <th>Maximum Marks</th>
+                            <th>Weightage</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for rubric in rubrics %}
+                        <tr>
+                            <td>{{ rubric.id }}</td>
+                            <td>{{ rubric.examination_name }}</td>
+                            <td>{{ rubric.course_code }} - {{ rubric.course_name }}</td>
+                            <td>{{ rubric.criterion_name }}</td>
+                            <td>{{ rubric.maximum_marks }}</td>
+                            <td>{{ rubric.weightage if rubric.weightage is not none else '-' }}</td>
+                            <td>{{ rubric.description or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="notice notice-info">
+                No rubrics have been created yet.
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

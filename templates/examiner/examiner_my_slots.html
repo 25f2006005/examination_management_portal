@@ -5,28 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Examination Slots</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 
-<body class="bg-light">
+<body class="tone-page">
 
-<div class="container mt-5">
+<div class="page-shell">
 
-    <h2 class="mb-4">My Examination Slots</h2>
+    <h2 >My Examination Slots</h2>
 
     <a href="{{ url_for('examiner_dashboard') }}"
-       class="btn btn-secondary mb-3">
+       class="action action-secondary">
         Back to Dashboard
     </a>
 
     {% if slots %}
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
+    <div class="table-wrap">
+        <table class="data-table">
 
-            <thead class="table-dark">
-                <tr align="center">
+            <thead class="table-header">
+                <tr>
                     <th>Slot ID</th>
                     <th>Examination</th>
                     <th>Date</th>
@@ -41,7 +41,7 @@
 
             <tbody>
                 {% for slot in slots %}
-                <tr align="center">
+                <tr>
                     <td>{{ slot["id"] }}</td>
                     <td>{{ slot["examination_name"] }}</td>
                     <td>{{ slot["examination_date"] }}</td>
@@ -52,16 +52,15 @@
                     <td>{{ slot["status"] }}</td>
                     <td>
                         <a href="{{ url_for('edit_examiner_slot', slot_id=slot['id']) }}"
-                        class="btn btn-primary btn-sm">
+                        class="action action-primary action-small">
                             Edit
                         </a>
 
                         <form method="POST"
-                            action="{{ url_for('delete_examiner_slot', slot_id=slot['id']) }}"
-                            style="display:inline;"
+                            action="{{ url_for('delete_examiner_slot', slot_id=slot['id']) }}" class="inline-form"
                             onsubmit="return confirm('Are you sure you want to delete this slot?');">
 
-                            <button type="submit" class="btn btn-danger btn-sm">
+                            <button type="submit" class="action action-danger action-small">
                                 Delete
                             </button>
                         </form>
@@ -75,7 +74,7 @@
 
     {% else %}
 
-    <div class="alert alert-info">
+    <div class="notice notice-info">
         You have not created any examination slots yet.
     </div>
 

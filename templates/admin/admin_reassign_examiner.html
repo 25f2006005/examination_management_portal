@@ -5,8 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reassign Examiner - EMP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
+<main class="page-shell">
 
     <h1>Reassign Slot Examiner</h1>
 
@@ -38,8 +40,6 @@
                 {% endfor %}
             </select>
 
-            <br><br>
-
             <button type="submit">Reassign Examiner</button>
 
         </form>
@@ -47,9 +47,9 @@
         <p>No other active examiners are assigned to this examination.</p>
     {% endif %}
 
-    <br>
-
     <a href="{{ url_for('manage_slots') }}">Back to Slots</a>
 
+
+</main>
 </body>
 </html>

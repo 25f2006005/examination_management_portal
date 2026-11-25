@@ -6,27 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booked Students - EMP</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 
-<body class="bg-light">
+<body class="tone-page">
 
-<div class="container mt-5">
+<div class="page-shell">
 
-    <h2 class="mb-4">Students Booked in My Examination Slots</h2>
+    <h2 >Students Booked in My Examination Slots</h2>
 
     <a href="{{ url_for('examiner_dashboard') }}"
-       class="btn btn-secondary mb-3">
+       class="action action-secondary">
         Back to Dashboard
     </a>
 
     {% if bookings %}
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
+    <div class="table-wrap">
+        <table class="data-table">
 
-            <thead class="table-dark">
+            <thead class="table-header">
                 <tr>
                     <th>Booking ID</th>
                     <th>Student Name</th>
@@ -56,7 +56,7 @@
                     <td>
                         {% if booking["status"] == "Booked" %}
                             <a href="{{ url_for('evaluate_booking', booking_id=booking['booking_id']) }}"
-                               class="btn btn-primary btn-sm">
+                               class="action action-primary action-small">
                                 Evaluate
                             </a>
                         {% endif %}
@@ -70,7 +70,7 @@
 
     {% else %}
 
-    <div class="alert alert-info">
+    <div class="notice notice-info">
         No students have booked your examination slots yet.
     </div>
 
