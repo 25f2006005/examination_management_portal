@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="tone-page">
+    {% include "_flash_notifications.html" %}
 
 <div class="page-shell">
     <h2 >Examiner Management</h2>
@@ -20,13 +21,6 @@
             Assign Examiners
         </a>
     </div>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="notice notice-{{ category }}">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endwith %}
     <div >
         <form method="GET" action="{{ url_for('manage_examiners') }}">
 

@@ -333,6 +333,35 @@ table tbody tr:hover,
 
 .notice-warning { background: #fff5df; border-left-color: #c69a3c; }
 
+.flash-notifications {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2000;
+    display: grid;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    gap: 0.65rem;
+    overflow-y: auto;
+    pointer-events: none;
+}
+
+.flash-notifications .flash-notification {
+    margin: 0;
+    box-shadow: 0 8px 24px rgb(75 55 18 / 18%);
+    pointer-events: auto;
+    animation: notification-enter 180ms ease-out;
+}
+
+@keyframes notification-enter {
+    from { opacity: 0; transform: translateY(-0.4rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash-notifications .flash-notification { animation: none; }
+}
+
 .status-pill {
     display: inline-block;
     padding: 0.25rem 0.6rem;

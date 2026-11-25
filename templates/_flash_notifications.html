@@ -1,0 +1,13 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <section class="flash-notifications" aria-label="Notifications" aria-live="polite">
+            {% for category, message in messages %}
+                <div
+                    class="notice notice-{{ category }} flash-notification"
+                    role="{{ 'alert' if category == 'danger' else 'status' }}"
+                >{{ message }}</div>
+            {% endfor %}
+        </section>
+        <script defer src="{{ url_for('static', filename='js/flash-notifications.js') }}"></script>
+    {% endif %}
+{% endwith %}

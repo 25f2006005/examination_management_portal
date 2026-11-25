@@ -10,6 +10,7 @@
 </head>
 
 <body class="tone-page">
+    {% include "_flash_notifications.html" %}
 
 <nav class="site-header tone-dark">
     <a href="{{ url_for('admin_dashboard') }}" class="site-brand">
@@ -32,12 +33,6 @@
             Back to Examinations
         </a>
     </div>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="notice notice-{{ category }}">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
 
     <div class="panel">
         <div class="panel-header tone-surface">

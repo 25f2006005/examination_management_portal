@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="tone-page">
+    {% include "_flash_notifications.html" %}
 
 <nav class="site-header tone-dark">
     <a href="{{ url_for('admin_dashboard') }}" class="site-brand">

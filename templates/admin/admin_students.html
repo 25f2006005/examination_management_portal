@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
+{% include "_flash_notifications.html" %}
 <main class="page-shell">
 
     <h1>Manage Students</h1>
@@ -49,6 +50,7 @@
                     <th>Email</th>
                     <th>Status</th>
                     <th>Registration Date</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -58,8 +60,26 @@
                     <td>{{ student.id }}</td>
                     <td>{{ student.full_name }}</td>
                     <td>{{ student.email }}</td>
-                    <td>{{ student.status }}</td>
+                    <td>
+                        {% if student.status == 'Active' %}
+                            <span class="status-pill status-success">Active</span>
+                        {% else %}
+                            <span class="status-pill status-neutral">Inactive</span>
+                        {% endif %}
+                    </td>
                     <td>{{ student.created_at }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('student_status', student_id=student.id) }}"
+                              class="inline-form">
+                            <button
+                                type="submit"
+                                class="action action-small {% if student.status == 'Active' %}action-danger{% else %}action-success{% endif %}"
+                            >
+                                {% if student.status == 'Active' %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

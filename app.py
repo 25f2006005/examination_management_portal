@@ -1,3 +1,5 @@
+from re import search
+
 from flask import session
 from datetime import datetime
 from werkzeug.security import check_password_hash
@@ -2461,6 +2463,34 @@ def manage_students():
         selected_status=status
     )
 
+@app.route(
+    "/admin/students/<int:student_id>/status",
+    methods=["POST"]
+)
+@role_required("Admin")
+def student_status(student_id):
+    db = get_db()
+
+    student = db.execute("""
+        SELECT id, status
+        FROM users
+        WHERE id = ? AND role = 'Student'
+    """, (student_id,)).fetchone()
+
+    if student is None:
+        abort(404)
+
+    new_status = "Inactive" if student["status"] == "Active" else "Active"
+
+    db.execute("""
+        UPDATE users
+        SET status = ?
+        WHERE id = ? AND role = 'Student'
+    """, (new_status, student_id))
+    db.commit()
+
+    flash(f"Student status changed to {new_status}.", "success")
+    return redirect(url_for("manage_students"))
 
 # 7. Run application
 if __name__ == "__main__":
