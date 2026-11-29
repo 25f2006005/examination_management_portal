@@ -6,114 +6,48 @@
     <title>Student Dashboard | EMP</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body class="tone-page">
+<body>
     {% include "_flash_notifications.html" %}
-<div class="dashboard-frame">
-    <div class="dashboard-workspace">
-        <header class="dashboard-topbar">
-            <div class="dashboard-topbar-title">
-                <span class="dashboard-topbar-mark">DB</span>
-                <strong>Dashboard</strong>
+
+    <header class="bg-white border-bottom">
+        <div class="container d-flex justify-content-between align-items-center py-3">
+            <strong>Examination Management Portal</strong>
+            <div>
+                {{ session.get('name') }}
+                <a class="btn btn-outline-secondary btn-sm ms-2" href="{{ url_for('logout') }}">Logout</a>
             </div>
-            <div class="dashboard-user">
-                <span class="dashboard-avatar">ST</span>
-                <span class="dashboard-user-copy">
-                    <strong>{{ session.get('name') }}</strong>
-                    <small>Student</small>
-                </span>
-                <a class="dashboard-signout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <h1>Student Dashboard</h1>
+        <p>View examinations, bookings, and results.</p>
+
+        <h2 class="h4 mt-4">Your Information</h2>
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-4">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Available Examinations</h3><p class="h4 mb-0">{{ statistics.examinations }}</p>
+                </div></div>
             </div>
-        </header>
-
-        <main class="dashboard-main">
-            <div class="dashboard-content-grid">
-                <section class="dashboard-primary">
-                    <div class="dashboard-heading">
-                        <div>
-                            <h1>Student Dashboard</h1>
-                            <p>Your examination portal at a glance</p>
-                        </div>
-                        <span class="dashboard-role-pill">STUDENT</span>
-                    </div>
-
-                    <section class="dashboard-stat-grid" aria-label="Student statistics">
-                        <article class="dashboard-stat dashboard-stat-blue">
-                            <span class="dashboard-stat-symbol">EX</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.examinations }}</strong>
-                                <small>Available Examinations</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-orange">
-                            <span class="dashboard-stat-symbol">BK</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.bookings }}</strong>
-                                <small>Active Bookings</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-purple">
-                            <span class="dashboard-stat-symbol">RS</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.results }}</strong>
-                                <small>Published Results</small>
-                            </span>
-                        </article>
-                    </section>
-
-                    <section class="dashboard-module-panel">
-                        <div class="dashboard-section-heading">
-                            <div>
-                                <h2>Student Services</h2>
-                                <p>Choose an area to continue</p>
-                            </div>
-                        </div>
-                        <div class="dashboard-module-grid">
-                            <a class="dashboard-module-card" href="{{ url_for('student_examinations') }}">
-                                <span class="dashboard-module-icon module-blue">EX</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Available Examinations</strong>
-                                    <small>Browse examinations and available slots</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('student_my_bookings') }}">
-                                <span class="dashboard-module-icon module-orange">BK</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>My Bookings</strong>
-                                    <small>Review your examination bookings</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('student_results') }}">
-                                <span class="dashboard-module-icon module-purple">RS</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Results and Feedback</strong>
-                                    <small>View your published results</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                        </div>
-                    </section>
-                </section>
-
-                <aside class="dashboard-rail">
-                    <section class="dashboard-rail-card">
-                        <h2>Quick guide</h2>
-                        <ol class="dashboard-steps">
-                            <li>Browse available examinations</li>
-                            <li>Choose an available slot to book</li>
-                            <li>Check bookings and published results</li>
-                        </ol>
-                    </section>
-                    <section class="dashboard-rail-card dashboard-rail-note">
-                        <span class="dashboard-rail-mark">EMP</span>
-                        <h2>Student portal</h2>
-                        <p>Your examination details, bookings, and feedback are all available from this dashboard.</p>
-                    </section>
-                </aside>
+            <div class="col-sm-6 col-md-4">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Active Bookings</h3><p class="h4 mb-0">{{ statistics.bookings }}</p>
+                </div></div>
             </div>
-        </main>
-    </div>
-</div>
+            <div class="col-sm-6 col-md-4">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Published Results</h3><p class="h4 mb-0">{{ statistics.results }}</p>
+                </div></div>
+            </div>
+        </div>
+
+        <h2 class="h4 mt-4">Pages</h2>
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" href="{{ url_for('student_examinations') }}">Available Examinations</a>
+            <a class="list-group-item list-group-item-action" href="{{ url_for('student_my_bookings') }}">My Bookings</a>
+            <a class="list-group-item list-group-item-action" href="{{ url_for('student_results') }}">Results and Feedback</a>
+        </div>
+    </main>
 </body>
 </html>

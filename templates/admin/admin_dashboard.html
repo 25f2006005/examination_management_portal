@@ -6,196 +6,78 @@
     <title>Admin Dashboard | EMP</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body class="tone-page">
+<body>
     {% include "_flash_notifications.html" %}
-<div class="dashboard-frame">
-    <div class="dashboard-workspace">
-        <header class="dashboard-topbar">
-            <div class="dashboard-topbar-title">
-                <span class="dashboard-topbar-mark">DB</span>
-                <strong>Dashboard</strong>
+
+    <header class="bg-white border-bottom">
+        <div class="container d-flex justify-content-between align-items-center py-3">
+            <strong>Examination Management Portal</strong>
+            <div>
+                {{ session.get('name') }}
+                <a class="btn btn-outline-secondary btn-sm ms-2" href="{{ url_for('logout') }}">Logout</a>
             </div>
-            <div class="dashboard-user">
-                <span class="dashboard-avatar">AD</span>
-                <span class="dashboard-user-copy">
-                    <strong>{{ session.get('name') }}</strong>
-                    <small>Administrator</small>
-                </span>
-                <a class="dashboard-signout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <h1>Admin Dashboard</h1>
+        <p>Manage the portal from here.</p>
+
+        <h2 class="h4 mt-4">Portal Information</h2>
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Students</h3><p class="h4 mb-0">{{ statistics.students }}</p>
+                </div></div>
             </div>
-        </header>
-
-        <main class="dashboard-main">
-            <div class="dashboard-content-grid">
-                <section class="dashboard-primary">
-                    <div class="dashboard-heading">
-                        <div>
-                            <h1>Admin Dashboard</h1>
-                            <p>Examination Management Portal overview</p>
-                        </div>
-                        <span class="dashboard-role-pill">ADMIN</span>
-                    </div>
-
-                    <section class="dashboard-stat-grid" aria-label="Portal statistics">
-                        <article class="dashboard-stat dashboard-stat-blue">
-                            <span class="dashboard-stat-symbol">ST</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.students }}</strong>
-                                <small>Total Students</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-green">
-                            <span class="dashboard-stat-symbol">ER</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.examiners }}</strong>
-                                <small>Total Examiners</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-orange">
-                            <span class="dashboard-stat-symbol">AP</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.pending_examiners }}</strong>
-                                <small>Pending Approvals</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-cyan">
-                            <span class="dashboard-stat-symbol">CR</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.courses }}</strong>
-                                <small>Courses</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-pink">
-                            <span class="dashboard-stat-symbol">EX</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.examinations }}</strong>
-                                <small>Examinations</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-purple">
-                            <span class="dashboard-stat-symbol">SL</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.slots }}</strong>
-                                <small>Examination Slots</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-teal">
-                            <span class="dashboard-stat-symbol">BK</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.bookings }}</strong>
-                                <small>Total Bookings</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-violet">
-                            <span class="dashboard-stat-symbol">EV</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.evaluations }}</strong>
-                                <small>Published Evaluations</small>
-                            </span>
-                        </article>
-                    </section>
-
-                    <section class="dashboard-module-panel">
-                        <div class="dashboard-section-heading">
-                            <div>
-                                <h2>Management Modules</h2>
-                                <p>Quick access to portal administration</p>
-                            </div>
-                        </div>
-                        <div class="dashboard-module-grid">
-                            <a class="dashboard-module-card" href="{{ url_for('manage_courses') }}">
-                                <span class="dashboard-module-icon module-orange">CR</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Course Management</strong>
-                                    <small>Add and manage courses</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_examinations') }}">
-                                <span class="dashboard-module-icon module-blue">EX</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Examinations</strong>
-                                    <small>Create and manage examinations</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('admin_manage_all_rubrics') }}">
-                                <span class="dashboard-module-icon module-pink">RU</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Manage Rubrics</strong>
-                                    <small>View and manage evaluation rubrics</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_examiners') }}">
-                                <span class="dashboard-module-icon module-purple">ER</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Examiner Management</strong>
-                                    <small>Review and manage examiner accounts</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_examiner_assignments') }}">
-                                <span class="dashboard-module-icon module-cyan">AS</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Examiner Assignments</strong>
-                                    <small>Assign examiners to examinations</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_slots') }}">
-                                <span class="dashboard-module-icon module-green">SL</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Slots and Timelines</strong>
-                                    <small>Review slots and booking periods</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_bookings') }}">
-                                <span class="dashboard-module-icon module-orange">BK</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Bookings and Records</strong>
-                                    <small>View examination bookings</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('manage_students') }}">
-                                <span class="dashboard-module-icon module-blue">ST</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Student Management</strong>
-                                    <small>View student records</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                        </div>
-                    </section>
-                </section>
-
-                <aside class="dashboard-rail">
-                    <section class="dashboard-rail-card">
-                        <h2>Quick Actions</h2>
-                        <p>Common administration tasks</p>
-                        <div class="dashboard-rail-links">
-                            <a class="dashboard-rail-link" href="{{ url_for('manage_examiners') }}">
-                                Review examiner approvals
-                            </a>
-                            <a class="dashboard-rail-link" href="{{ url_for('manage_bookings') }}">
-                                Review bookings
-                            </a>
-                            <a class="dashboard-rail-link" href="{{ url_for('manage_slots') }}">
-                                View examination slots
-                            </a>
-                        </div>
-                    </section>
-                    <section class="dashboard-rail-card dashboard-rail-note">
-                        <span class="dashboard-rail-mark">EMP</span>
-                        <h2>Portal Control Center</h2>
-                        <p>Manage examinations, people, schedules, and bookings from one place.</p>
-                    </section>
-                </aside>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Examiners</h3><p class="h4 mb-0">{{ statistics.examiners }}</p>
+                </div></div>
             </div>
-        </main>
-    </div>
-</div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Pending Approvals</h3><p class="h4 mb-0">{{ statistics.pending_examiners }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Courses</h3><p class="h4 mb-0">{{ statistics.courses }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Examinations</h3><p class="h4 mb-0">{{ statistics.examinations }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Slots</h3><p class="h4 mb-0">{{ statistics.slots }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Bookings</h3><p class="h4 mb-0">{{ statistics.bookings }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Published Evaluations</h3><p class="h4 mb-0">{{ statistics.evaluations }}</p>
+                </div></div>
+            </div>
+        </div>
+
+        <h2 class="h4 mt-4">Management Pages</h2>
+        <div class="row g-2">
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_courses') }}">Manage Courses</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_examinations') }}">Manage Examinations</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('admin_manage_all_rubrics') }}">Manage Rubrics</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_examiners') }}">Manage Examiners</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_examiner_assignments') }}">Examiner Assignments</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_slots') }}">Manage Slots and Timelines</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_bookings') }}">Manage Bookings</a></div>
+            <div class="col-md-6"><a class="list-group-item list-group-item-action" href="{{ url_for('manage_students') }}">Manage Students</a></div>
+        </div>
+    </main>
 </body>
 </html>

@@ -6,129 +6,54 @@
     <title>Examiner Dashboard | EMP</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body class="tone-page">
+<body>
     {% include "_flash_notifications.html" %}
-<div class="dashboard-frame">
-    <div class="dashboard-workspace">
-        <header class="dashboard-topbar">
-            <div class="dashboard-topbar-title">
-                <span class="dashboard-topbar-mark">DB</span>
-                <strong>Dashboard</strong>
+
+    <header class="bg-white border-bottom">
+        <div class="container d-flex justify-content-between align-items-center py-3">
+            <strong>Examination Management Portal</strong>
+            <div>
+                {{ session.get('name') }}
+                <a class="btn btn-outline-secondary btn-sm ms-2" href="{{ url_for('logout') }}">Logout</a>
             </div>
-            <div class="dashboard-user">
-                <span class="dashboard-avatar">EX</span>
-                <span class="dashboard-user-copy">
-                    <strong>{{ session.get('name') }}</strong>
-                    <small>Examiner</small>
-                </span>
-                <a class="dashboard-signout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <h1>Examiner Dashboard</h1>
+        <p>Check your examinations, slots, and student evaluations.</p>
+
+        <h2 class="h4 mt-4">Your Information</h2>
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Assigned Examinations</h3><p class="h4 mb-0">{{ statistics.examinations }}</p>
+                </div></div>
             </div>
-        </header>
-
-        <main class="dashboard-main">
-            <div class="dashboard-content-grid">
-                <section class="dashboard-primary">
-                    <div class="dashboard-heading">
-                        <div>
-                            <h1>Examiner Dashboard</h1>
-                            <p>Your examination workspace at a glance</p>
-                        </div>
-                        <span class="dashboard-role-pill">EXAMINER</span>
-                    </div>
-
-                    <section class="dashboard-stat-grid" aria-label="Examiner statistics">
-                        <article class="dashboard-stat dashboard-stat-blue">
-                            <span class="dashboard-stat-symbol">EX</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.examinations }}</strong>
-                                <small>Assigned Examinations</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-orange">
-                            <span class="dashboard-stat-symbol">SL</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.slots }}</strong>
-                                <small>Slots Created</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-pink">
-                            <span class="dashboard-stat-symbol">BK</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.bookings }}</strong>
-                                <small>Active Bookings</small>
-                            </span>
-                        </article>
-                        <article class="dashboard-stat dashboard-stat-green">
-                            <span class="dashboard-stat-symbol">EV</span>
-                            <span class="dashboard-stat-copy">
-                                <strong>{{ statistics.evaluations }}</strong>
-                                <small>Published Evaluations</small>
-                            </span>
-                        </article>
-                    </section>
-
-                    <section class="dashboard-module-panel">
-                        <div class="dashboard-section-heading">
-                            <div>
-                                <h2>Examination Modules</h2>
-                                <p>Continue with your examination work</p>
-                            </div>
-                        </div>
-                        <div class="dashboard-module-grid">
-                            <a class="dashboard-module-card" href="{{ url_for('examiner_assigned_examinations') }}">
-                                <span class="dashboard-module-icon module-blue">EX</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Assigned Examinations</strong>
-                                    <small>Review your examination assignments</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('add_examiner_slot') }}">
-                                <span class="dashboard-module-icon module-orange">NS</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Create Examination Slot</strong>
-                                    <small>Add a slot for an assigned examination</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('examiner_my_slots') }}">
-                                <span class="dashboard-module-icon module-purple">SL</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>My Examination Slots</strong>
-                                    <small>View and manage your slots</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                            <a class="dashboard-module-card" href="{{ url_for('examiner_booked_students') }}">
-                                <span class="dashboard-module-icon module-green">ST</span>
-                                <span class="dashboard-module-copy">
-                                    <strong>Booked Students</strong>
-                                    <small>Review bookings and submit evaluations</small>
-                                </span>
-                                <span class="dashboard-module-arrow" aria-hidden="true"></span>
-                            </a>
-                        </div>
-                    </section>
-                </section>
-
-                <aside class="dashboard-rail">
-                    <section class="dashboard-rail-card">
-                        <h2>Work sequence</h2>
-                        <ol class="dashboard-steps">
-                            <li>Review assigned examinations</li>
-                            <li>Create and manage examination slots</li>
-                            <li>Review booked students and evaluations</li>
-                        </ol>
-                    </section>
-                    <section class="dashboard-rail-card dashboard-rail-note">
-                        <span class="dashboard-rail-mark">EMP</span>
-                        <h2>Examiner workspace</h2>
-                        <p>Your examination assignments and student bookings are available from the modules on this page.</p>
-                    </section>
-                </aside>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Slots Created</h3><p class="h4 mb-0">{{ statistics.slots }}</p>
+                </div></div>
             </div>
-        </main>
-    </div>
-</div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Active Bookings</h3><p class="h4 mb-0">{{ statistics.bookings }}</p>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card"><div class="card-body">
+                    <h3 class="h6">Published Evaluations</h3><p class="h4 mb-0">{{ statistics.evaluations }}</p>
+                </div></div>
+            </div>
+        </div>
+
+        <h2 class="h4 mt-4">Pages</h2>
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" href="{{ url_for('examiner_assigned_examinations') }}">Assigned Examinations</a>
+            <a class="list-group-item list-group-item-action" href="{{ url_for('add_examiner_slot') }}">Create an Examination Slot</a>
+            <a class="list-group-item list-group-item-action" href="{{ url_for('examiner_my_slots') }}">My Examination Slots</a>
+            <a class="list-group-item list-group-item-action" href="{{ url_for('examiner_booked_students') }}">Booked Students and Evaluations</a>
+        </div>
+    </main>
 </body>
 </html>
