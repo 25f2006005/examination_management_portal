@@ -52,6 +52,7 @@
                     <td>{{ slot["available_seats"] }}</td>
                     <td>{{ slot["status"] }}</td>
                     <td>
+                        {% if slot["examination_status"] == 'Slot Creation' %}
                         <a href="{{ url_for('edit_examiner_slot', slot_id=slot['id']) }}"
                         class="action action-primary action-small">
                             Edit
@@ -65,6 +66,9 @@
                                 Delete
                             </button>
                         </form>
+                        {% else %}
+                        Slot management is closed
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}

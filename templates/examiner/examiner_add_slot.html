@@ -38,6 +38,11 @@
                     </option>
                     {% endfor %}
                 </select>
+                {% if not examinations %}
+                <p class="muted">
+                    No assigned examinations are currently in the slot creation period.
+                </p>
+                {% endif %}
             </div>
 
             <div >
@@ -73,7 +78,8 @@
                        required>
             </div>
 
-            <button type="submit" class="action action-primary">
+            <button type="submit" class="action action-primary"
+                    {% if not examinations %}disabled{% endif %}>
                 Create Slot
             </button>
 

@@ -16,9 +16,36 @@ body {
     min-height: 100vh;
     margin: 0;
     color: var(--text-color);
-    background: var(--page-color);
+    background: #f4f7fb;
     font-family: Arial, sans-serif;
     line-height: 1.5;
+}
+
+/* Simple Bootstrap-friendly layout improvements */
+.emp-home-card {
+    max-width: 650px;
+    border: 0;
+}
+
+.emp-auth-card {
+    width: min(100%, 450px);
+    border: 0;
+}
+
+.auth-card-register {
+    width: min(100%, 520px);
+}
+
+.card {
+    border-radius: 8px;
+}
+
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.5rem rgba(33, 37, 41, 0.08) !important;
+}
+
+.bg-white {
+    background-color: #ffffff;
 }
 
 a {

@@ -68,7 +68,8 @@
 
                 <div >
                     <label class="input-label">Examination Status</label>
-                    <select name="status" class="input-control" required>
+                    <select name="status" class="input-control" required
+                            {% if not status_editable %}disabled{% endif %}>
                         {% for status in ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
                             <option value="{{ status }}"
                                 {% if examination.status == status %}selected{% endif %}>
@@ -76,6 +77,11 @@
                             </option>
                         {% endfor %}
                     </select>
+                    {% if not status_editable %}
+                    <p class="muted">
+                        The timeline has started; examination status is updated automatically.
+                    </p>
+                    {% endif %}
                 </div>
 
 

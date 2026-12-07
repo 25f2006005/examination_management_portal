@@ -13,36 +13,40 @@
 
 <body class="auth-page">
     {% include "_flash_notifications.html" %}
-    <main class="auth-card auth-card-login">
-        <h1 class="auth-title">Login</h1>
+    <main class="container d-flex justify-content-center">
+        <div class="card shadow-sm emp-auth-card auth-card-login">
+            <div class="card-body p-4">
+                <h1 class="auth-title h3">Login</h1>
 
-        <form method="POST" class="auth-form">
-            <input
-                type="email"
-                name="email"
-                class="input-control auth-input"
-                placeholder="Edu Email ID"
-                aria-label="Edu Email ID"
-                autocomplete="username"
-                required
-            >
-            <input
-                type="password"
-                name="password"
-                class="input-control auth-input"
-                placeholder="Password"
-                aria-label="Password"
-                autocomplete="current-password"
-                required
-            >
-            <button type="submit" class="auth-submit">Proceed</button>
-        </form>
+                <form method="POST" class="auth-form">
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Edu Email ID"
+                        aria-label="Edu Email ID"
+                        autocomplete="username"
+                        required
+                    >
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Password"
+                        aria-label="Password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary w-100">Proceed</button>
+                </form>
 
-        <hr class="auth-divider">
-        <p class="auth-register-prompt">
-            Don't have an account?
-            <a href="{{ url_for('register') }}">Register</a>
-        </p>
+                <hr class="auth-divider">
+                <p class="auth-register-prompt">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">Register</a>
+                </p>
+            </div>
+        </div>
     </main>
 
 </body>

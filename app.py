@@ -34,6 +34,86 @@ def get_db():
     return g.db
 
 
+EXAMINATION_STATUSES = (
+    "Draft", "Slot Creation", "Booking Open", "Closed", "Completed"
+)
+
+
+def _timeline_status(examination, now=None):
+    now = now or datetime.now()
+    timeline_fields = (
+        "slot_creation_start",
+        "slot_creation_end",
+        "slot_booking_start",
+        "slot_booking_end",
+    )
+
+    if not all(examination[field] for field in timeline_fields):
+        return None
+
+    creation_start, creation_end, booking_start, booking_end = (
+        datetime.fromisoformat(examination[field])
+        for field in timeline_fields
+    )
+
+    if now < creation_start:
+        return None
+    if now < creation_end:
+        return "Slot Creation"
+    if now < booking_start:
+        return "Closed"
+    if now < booking_end:
+        return "Booking Open"
+    return "Closed"
+
+
+def _effective_examination_status(examination, now=None):
+    status_field = (
+        "examination_status"
+        if "examination_status" in examination.keys()
+        else "status"
+    )
+    return (
+        _timeline_status(examination, now)
+        or examination[status_field]
+    )
+
+
+def _manual_status_editable(examination, now=None):
+    creation_start = examination["slot_creation_start"]
+    return (
+        not creation_start
+        or (now or datetime.now()) < datetime.fromisoformat(creation_start)
+    )
+
+
+@app.before_request
+def synchronize_examination_statuses():
+    if request.endpoint in ("home", "login", "register", "logout", "static"):
+        return
+
+    db = get_db()
+    now = datetime.now()
+    examinations = db.execute("""
+        SELECT id, status, slot_creation_start, slot_creation_end,
+               slot_booking_start, slot_booking_end
+        FROM examinations
+    """).fetchall()
+    changed = False
+
+    for examination in examinations:
+        status = _timeline_status(examination, now)
+        if status is not None and status != examination["status"]:
+            db.execute(
+                "UPDATE examinations SET status = ? WHERE id = ?",
+                (status, examination["id"])
+            )
+            changed = True
+
+    if changed:
+        db.commit()
+
+
 # 4. Close database connection
 @app.teardown_appcontext
 def close_db(error=None):
@@ -47,7 +127,7 @@ def close_db(error=None):
 # 5. Home page
 @app.route("/")
 def home():
-
+    
     return redirect(url_for("login"))
 
 
@@ -77,13 +157,13 @@ def register(role):
 
         # Check required fields
         if not name or not email or not password:
-            flash("Please fill in all required fields.", "danger")
+            flash("Please fill in all required fields.")
 
         elif password != confirm_password:
-            flash("Passwords do not match.", "danger")
+            flash("Passwords do not match.")
 
         else:
-
+            
             # Check whether email already exists
             existing_user = db.execute(
                 "SELECT id FROM users WHERE email = ?",
@@ -498,7 +578,7 @@ def manage_examinations():
 
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
-
+    courses = db.execute("SELECT id, course_code, course_name, status FROM courses ORDER BY course_code").fetchall()
     query = """
         SELECT
             examinations.id,
@@ -540,7 +620,8 @@ def manage_examinations():
         "/admin/examinations.html",
         examinations=examinations,
         search=search,
-        selected_status=status
+        selected_status=status,
+        courses=courses
     )
 
 
@@ -637,7 +718,7 @@ def edit_examination(exam_id):
         examination_type = request.form.get("examination_type", "").strip()
         duration = request.form.get("duration", "")
         maximum_marks = request.form.get("maximum_marks", "")
-        status = request.form["status"]
+        status = request.form.get("status", examination["status"])
         allowed_types = ["Viva", "Practical", "Project Demo", "Assessment"]
 
         try:
@@ -650,6 +731,7 @@ def edit_examination(exam_id):
                 or examination_type not in allowed_types
                 or duration <= 0
                 or maximum_marks <= 0
+                or status not in EXAMINATION_STATUSES
             ):
                 raise ValueError
 
@@ -665,6 +747,11 @@ def edit_examination(exam_id):
         if course is None:
             flash("Please select an active course.", "danger")
             return redirect(url_for("edit_examination", exam_id=exam_id))
+
+        status_editable = _manual_status_editable(examination)
+        if not status_editable:
+            timeline_status = _timeline_status(examination)
+            status = timeline_status or examination["status"]
 
         try:
             db.execute(
@@ -687,6 +774,11 @@ def edit_examination(exam_id):
 
             db.commit()
             flash("Examination updated successfully.", "success")
+            if not status_editable:
+                flash(
+                    "Examination status is controlled by its timeline.",
+                    "info"
+                )
             return redirect(url_for("manage_examinations"))
 
         except sqlite3.IntegrityError:
@@ -696,7 +788,8 @@ def edit_examination(exam_id):
     return render_template(
         "admin/edit_examinations.html",
         examination=examination,
-        courses=courses
+        courses=courses,
+        status_editable=_manual_status_editable(examination)
     )
 
 
@@ -758,13 +851,19 @@ def manage_examination_timeline(exam_id):
                 slot_booking_end
             )
 
+            if any(value.tzinfo is not None for value in (
+                creation_start, creation_end, booking_start, booking_end
+            )):
+                raise ValueError
+
             if not (
-                creation_start <= creation_end
-                <= booking_start <= booking_end
+                creation_start < creation_end
+                <= booking_start < booking_end
             ):
                 flash(
                     "Invalid timeline. Slot creation must finish "
-                    "before student booking begins.",
+                    "before student booking begins, and both periods "
+                    "must have a positive duration.",
                     "danger"
                 )
                 return redirect(
@@ -1295,12 +1394,21 @@ def add_examiner_slot():
             examinations.examination_name,
             examinations.duration,
             examinations.slot_creation_start,
-            examinations.slot_creation_end
+            examinations.slot_creation_end,
+            examinations.slot_booking_start,
+            examinations.slot_booking_end,
+            examinations.status
         FROM examiner_assignments
         JOIN examinations
             ON examiner_assignments.examination_id = examinations.id
         WHERE examiner_assignments.examiner_id = ?
+          AND examinations.status = 'Slot Creation'
     """, (examiner_id,)).fetchall()
+    now = datetime.now()
+    examinations = [
+        examination for examination in examinations
+        if _effective_examination_status(examination, now) == "Slot Creation"
+    ]
 
     if request.method == "POST":
         examination_id = request.form.get("examination_id")
@@ -1314,7 +1422,10 @@ def add_examiner_slot():
                 id,
                 duration,
                 slot_creation_start,
-                slot_creation_end
+                slot_creation_end,
+                status,
+                slot_booking_start,
+                slot_booking_end
             FROM examinations
             WHERE id = ?
         """, (examination_id,)).fetchone()
@@ -1330,15 +1441,7 @@ def add_examiner_slot():
             flash("You are not assigned to this examination.", "danger")
             return redirect(url_for("add_examiner_slot"))
 
-        if not exam["slot_creation_start"] or not exam["slot_creation_end"]:
-            flash("The Admin has not configured the slot creation timeline.", "danger")
-            return redirect(url_for("add_examiner_slot"))
-
-        now = datetime.now()
-        creation_start = datetime.fromisoformat(exam["slot_creation_start"])
-        creation_end = datetime.fromisoformat(exam["slot_creation_end"])
-
-        if not (creation_start <= now <= creation_end):
+        if _effective_examination_status(exam) != "Slot Creation":
             flash("Slot creation is currently closed for this examination.", "danger")
             return redirect(url_for("add_examiner_slot"))
 
@@ -1363,6 +1466,28 @@ def add_examiner_slot():
 
         except (ValueError, TypeError):
             flash("Please enter valid date, time and capacity values.", "danger")
+            return redirect(url_for("add_examiner_slot"))
+
+        db.execute("BEGIN IMMEDIATE")
+        current_exam = db.execute("""
+            SELECT id, status, slot_creation_start, slot_creation_end,
+                   slot_booking_start, slot_booking_end
+            FROM examinations
+            WHERE id = ?
+        """, (examination_id,)).fetchone()
+        current_assignment = db.execute("""
+            SELECT id
+            FROM examiner_assignments
+            WHERE examination_id = ?
+              AND examiner_id = ?
+        """, (examination_id, examiner_id)).fetchone()
+        if (
+            current_exam is None
+            or current_assignment is None
+            or _effective_examination_status(current_exam) != "Slot Creation"
+        ):
+            db.rollback()
+            flash("Slot creation is currently closed for this examination.", "danger")
             return redirect(url_for("add_examiner_slot"))
 
         db.execute("""
@@ -1414,7 +1539,11 @@ def examiner_my_slots():
             slots.maximum_capacity,
             slots.available_seats,
             slots.status,
-            examinations.slot_booking_start
+            examinations.status AS examination_status,
+            examinations.slot_creation_start,
+            examinations.slot_creation_end,
+            examinations.slot_booking_start,
+            examinations.slot_booking_end
         FROM slots
         JOIN examinations
             ON slots.examination_id = examinations.id
@@ -1441,7 +1570,11 @@ def edit_examiner_slot(slot_id):
             slots.*,
             examinations.examination_name,
             examinations.duration,
-            examinations.slot_booking_start
+            examinations.status AS examination_status,
+            examinations.slot_creation_start,
+            examinations.slot_creation_end,
+            examinations.slot_booking_start,
+            examinations.slot_booking_end
         FROM slots
         JOIN examinations
             ON slots.examination_id = examinations.id
@@ -1456,14 +1589,8 @@ def edit_examiner_slot(slot_id):
         flash("This slot cannot be edited.", "danger")
         return redirect(url_for("examiner_my_slots"))
 
-    if not slot["slot_booking_start"]:
-        flash("The Admin has not configured the booking timeline.", "danger")
-        return redirect(url_for("examiner_my_slots"))
-
-    booking_start = datetime.fromisoformat(slot["slot_booking_start"])
-
-    if datetime.now() >= booking_start:
-        flash("Slots cannot be edited after student booking begins.", "danger")
+    if _effective_examination_status(slot) != "Slot Creation":
+        flash("Slots can only be edited during the slot creation timeline.", "danger")
         return redirect(url_for("examiner_my_slots"))
 
     if request.method == "POST":
@@ -1559,7 +1686,11 @@ def delete_examiner_slot(slot_id):
         SELECT
             slots.id,
             slots.status,
-            examinations.slot_booking_start
+            examinations.status AS examination_status,
+            examinations.slot_creation_start,
+            examinations.slot_creation_end,
+            examinations.slot_booking_start,
+            examinations.slot_booking_end
         FROM slots
         JOIN examinations
             ON slots.examination_id = examinations.id
@@ -1574,14 +1705,8 @@ def delete_examiner_slot(slot_id):
         flash("This slot cannot be deleted.", "danger")
         return redirect(url_for("examiner_my_slots"))
 
-    if not slot["slot_booking_start"]:
-        flash("The Admin has not configured the booking timeline.", "danger")
-        return redirect(url_for("examiner_my_slots"))
-
-    booking_start = datetime.fromisoformat(slot["slot_booking_start"])
-
-    if datetime.now() >= booking_start:
-        flash("Slots cannot be deleted after student booking begins.", "danger")
+    if _effective_examination_status(slot) != "Slot Creation":
+        flash("Slots can only be deleted during the slot creation timeline.", "danger")
         return redirect(url_for("examiner_my_slots"))
 
     booking = db.execute("""
@@ -1681,6 +1806,7 @@ def student_examination_slots(exam_id):
 
     examination = db.execute("""
         SELECT id, examination_name, status,
+               slot_creation_start, slot_creation_end,
                slot_booking_start, slot_booking_end
         FROM examinations
         WHERE id = ?
@@ -1688,6 +1814,10 @@ def student_examination_slots(exam_id):
 
     if examination is None:
         abort(404)
+
+    can_book = (
+        _effective_examination_status(examination) == "Booking Open"
+    )
 
     slots = db.execute("""
         SELECT
@@ -1709,7 +1839,8 @@ def student_examination_slots(exam_id):
     return render_template(
         "student/student_slots.html",
         examination=examination,
-        slots=slots
+        slots=slots,
+        can_book=can_book
     )
 
 
@@ -1729,6 +1860,9 @@ def book_exam_slot(slot_id):
                 slots.examination_id,
                 slots.available_seats,
                 slots.status,
+                examinations.status AS examination_status,
+                examinations.slot_creation_start,
+                examinations.slot_creation_end,
                 examinations.slot_booking_start,
                 examinations.slot_booking_end
             FROM slots
@@ -1742,20 +1876,7 @@ def book_exam_slot(slot_id):
             flash("Slot not found.", "danger")
             return redirect(url_for("student_examinations"))
 
-        # Check the examination booking window.
-        if not slot["slot_booking_start"] or not slot["slot_booking_end"]:
-            db.rollback()
-            flash("Booking timeline is not configured.", "danger")
-            return redirect(url_for(
-                "student_examination_slots",
-                exam_id=slot["examination_id"]
-            ))
-
-        now = datetime.now()
-        booking_start = datetime.fromisoformat(slot["slot_booking_start"])
-        booking_end = datetime.fromisoformat(slot["slot_booking_end"])
-
-        if now < booking_start or now > booking_end:
+        if _effective_examination_status(slot) != "Booking Open":
             db.rollback()
             flash("Booking is not currently open.", "warning")
             return redirect(url_for(
@@ -1877,6 +1998,9 @@ def cancel_student_booking(booking_id):
                 slots.maximum_capacity,
                 slots.status AS slot_status,
                 examinations.id AS examination_id,
+                examinations.status AS examination_status,
+                examinations.slot_creation_start,
+                examinations.slot_creation_end,
                 examinations.slot_booking_start,
                 examinations.slot_booking_end
             FROM bookings
@@ -1898,20 +2022,9 @@ def cancel_student_booking(booking_id):
             flash("This booking cannot be cancelled.", "warning")
             return redirect(url_for("student_my_bookings"))
 
-        if not booking["slot_booking_start"] or not booking["slot_booking_end"]:
-            db.rollback()
-            flash("Booking timeline is not configured.", "danger")
-            return redirect(url_for("student_my_bookings"))
-
-        now = datetime.now()
-        booking_start = datetime.fromisoformat(
-            booking["slot_booking_start"]
-        )
-        booking_end = datetime.fromisoformat(
-            booking["slot_booking_end"]
-        )
-
-        if now < booking_start or now > booking_end:
+        if (
+            _effective_examination_status(booking) != "Booking Open"
+        ):
             db.rollback()
             flash(
                 "Cancellation is allowed only during the booking window.",
@@ -2134,7 +2247,12 @@ def reschedule_booking(booking_id):
             slots.start_time,
             slots.end_time,
             students.full_name AS student_name,
-            examinations.examination_name
+            examinations.examination_name,
+            examinations.status AS examination_status,
+            examinations.slot_creation_start,
+            examinations.slot_creation_end,
+            examinations.slot_booking_start,
+            examinations.slot_booking_end
         FROM bookings
         JOIN slots ON bookings.slot_id = slots.id
         JOIN users AS students ON bookings.student_id = students.id
@@ -2148,6 +2266,12 @@ def reschedule_booking(booking_id):
 
     if booking["booking_status"] != "Booked":
         flash("Only active bookings can be rescheduled.", "warning")
+        return redirect(url_for("manage_bookings"))
+
+    if (
+        _effective_examination_status(booking) != "Booking Open"
+    ):
+        flash("Bookings can only be rescheduled while booking is open.", "warning")
         return redirect(url_for("manage_bookings"))
 
     if request.method == "POST":
@@ -2168,6 +2292,21 @@ def reschedule_booking(booking_id):
                 or current_booking["status"] != "Booked"
             ):
                 raise ValueError("This booking is no longer active.")
+
+            examination = db.execute("""
+                SELECT status, slot_creation_start, slot_creation_end,
+                       slot_booking_start, slot_booking_end
+                FROM examinations
+                WHERE id = ?
+            """, (booking["examination_id"],)).fetchone()
+
+            if (
+                examination is None
+                or _effective_examination_status(examination) != "Booking Open"
+            ):
+                raise ValueError(
+                    "Bookings can only be rescheduled while booking is open."
+                )
 
             target_slot = db.execute("""
                 SELECT id, examination_id, available_seats, status

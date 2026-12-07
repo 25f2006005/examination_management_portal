@@ -49,11 +49,13 @@
                     <td>{{ slot.available_seats }}</td>
                     <td>{{ slot.status }}</td>
                     <td>
-                        {% if slot.status == 'Available' and slot.available_seats > 0 %}
+                        {% if can_book and slot.status == 'Available' and slot.available_seats > 0 %}
                             <form method="POST"
                                 action="{{ url_for('book_exam_slot', slot_id=slot.id) }}">
                                 <button type="submit">Book Slot</button>
                             </form>
+                        {% elif not can_book %}
+                            Booking is not open
                         {% else %}
                             Full
                         {% endif %}

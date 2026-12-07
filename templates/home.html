@@ -15,35 +15,36 @@
 <body class="tone-page">
     {% include "_flash_notifications.html" %}
 
-    <div class="page-shell text-center">
+    <main class="container py-5">
+        <div class="card shadow-sm mx-auto emp-home-card">
+            <div class="card-body text-center p-4 p-md-5">
+                <h1 class="mb-3">Examination Management Portal</h1>
+                <p class="lead text-secondary mb-4">
+                    Welcome to EMP
+                </p>
 
-        <h1>Examination Management Portal</h1>
+                <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                    <a
+                        href="{{ url_for('register', role='student') }}"
+                        class="btn btn-primary"
+                    >
+                        Student Registration
+                    </a>
 
-        <p class="lead-copy">
-            Welcome to EMP
-        </p>
+                    <a
+                        href="{{ url_for('register', role='examiner') }}"
+                        class="btn btn-success"
+                    >
+                        Examiner Registration
+                    </a>
 
-        <div >
-
-            <a
-                href="{{ url_for('register', role='student') }}"
-                class="action action-primary"
-            >
-                Student Registration
-            </a>
-
-            <a
-                href="{{ url_for('register', role='examiner') }}"
-                class="action action-success"
-            >
-                Examiner Registration
-            </a>
-            <a href="{{ url_for('login') }}" class="action action-dark">
-            Login
-            </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-dark">
+                        Login
+                    </a>
+                </div>
+            </div>
         </div>
-
-    </div>
+    </main>
 
 </body>
 

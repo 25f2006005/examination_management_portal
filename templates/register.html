@@ -14,63 +14,67 @@
 
 <body class="auth-page">
     {% include "_flash_notifications.html" %}
-    <main class="auth-card auth-card-register">
-        <h1 class="auth-title">{{ display_role }} Registration</h1>
+    <main class="container d-flex justify-content-center py-4">
+        <div class="card shadow-sm emp-auth-card auth-card-register">
+            <div class="card-body p-4">
+                <h1 class="auth-title h3">{{ display_role }} Registration</h1>
 
-        <nav class="auth-role-switch" aria-label="Choose registration type">
-            <a
-                href="{{ url_for('register', role='student') }}"
-                class="{{ 'is-active' if role == 'student' else '' }}"
-                {% if role == 'student' %}aria-current="page"{% endif %}
-            >Register as Student</a>
-            <a
-                href="{{ url_for('register', role='examiner') }}"
-                class="{{ 'is-active' if role == 'examiner' else '' }}"
-                {% if role == 'examiner' %}aria-current="page"{% endif %}
-            >Register as Examiner</a>
-        </nav>
+                <nav class="auth-role-switch nav nav-pills mb-3" aria-label="Choose registration type">
+                    <a
+                        href="{{ url_for('register', role='student') }}"
+                        class="nav-link {{ 'active' if role == 'student' else '' }}"
+                        {% if role == 'student' %}aria-current="page"{% endif %}
+                    >Student</a>
+                    <a
+                        href="{{ url_for('register', role='examiner') }}"
+                        class="nav-link {{ 'active' if role == 'examiner' else '' }}"
+                        {% if role == 'examiner' %}aria-current="page"{% endif %}
+                    >Examiner</a>
+                </nav>
 
-        <form method="POST" class="auth-form auth-registration-form">
-            <div class="auth-field">
-                <label for="full_name">Full Name</label>
-                <input type="text" id="full_name" name="full_name" class="input-control auth-input" autocomplete="name" required>
+                <form method="POST" class="auth-form auth-registration-form">
+                    <div class="auth-field">
+                        <label for="full_name" class="form-label">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" autocomplete="name" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" autocomplete="email" required>
+                    </div>
+
+                    {% if role == "examiner" %}
+                        <div class="auth-field">
+                            <label for="contact_details" class="form-label">Contact Details</label>
+                            <input type="text" id="contact_details" name="contact_details" class="form-control">
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="department" class="form-label">Department</label>
+                            <input type="text" id="department" name="department" class="form-control">
+                        </div>
+                    {% endif %}
+
+                    <div class="auth-field">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-control" autocomplete="new-password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                </form>
+
+                <hr class="auth-divider">
+                <p class="auth-register-prompt">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Log in</a>
+                </p>
             </div>
-
-            <div class="auth-field">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" class="input-control auth-input" autocomplete="email" required>
-            </div>
-
-            {% if role == "examiner" %}
-                <div class="auth-field">
-                    <label for="contact_details">Contact Details</label>
-                    <input type="text" id="contact_details" name="contact_details" class="input-control auth-input">
-                </div>
-
-                <div class="auth-field">
-                    <label for="department">Department</label>
-                    <input type="text" id="department" name="department" class="input-control auth-input">
-                </div>
-            {% endif %}
-
-            <div class="auth-field">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="input-control auth-input" autocomplete="new-password" required>
-            </div>
-
-            <div class="auth-field">
-                <label for="confirm_password">Confirm Password</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="input-control auth-input" autocomplete="new-password" required>
-            </div>
-
-            <button type="submit" class="auth-submit">Register</button>
-        </form>
-
-        <hr class="auth-divider">
-        <p class="auth-register-prompt">
-            Already have an account?
-            <a href="{{ url_for('login') }}">Log in</a>
-        </p>
+        </div>
     </main>
 
 </body>
